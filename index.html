@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoDesk — Encrypt & Decrypt Tool</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <header class="hero">
+        <p class="hero-eyebrow">Encrypt & Decrypt Tool</p>
+        <h1 class="hero-title">Crypto<span>Desk</span></h1>
+        <p class="hero-subtitle">Classical Cryptography Algorithms</p>
+    </header>
+
+    <nav class="cipher-tabs">
+        <button class="tab-btn active" data-cipher="vigenere">Vigenere</button>
+        <button class="tab-btn" data-cipher="affine">Affine</button>
+        <button class="tab-btn" data-cipher="playfair">Playfair</button>
+        <button class="tab-btn" data-cipher="hill">Hill</button>
+        <button class="tab-btn" data-cipher="enigma">Enigma</button>
+    </nav>
+
+    <div class="app-grid">
+        <section class="card">
+            <p class="card-title">Key Configuration</p>
+
+            <div id="key-vigenere" class="key-panel active key-section">
+                <div class="form-group">
+                    <label>Master Key</label>
+                    <input type="text" id="vig-key" placeholder="e.g., SECRET">
+                </div>
+                <div class="hint">Masukkan kunci berupa kata. Hanya huruf A-Z yang akan diproses.</div>
+            </div>
+
+            <div id="key-affine" class="key-panel key-section">
+                <div class="key-grid-2">
+                    <div class="form-group">
+                        <label>Key A (Multiplier)</label>
+                        <input type="number" id="aff-a" placeholder="e.g., 5">
+                    </div>
+                    <div class="form-group">
+                        <label>Key B (Shift)</label>
+                        <input type="number" id="aff-b" placeholder="e.g., 8">
+                    </div>
+                </div>
+                <div class="hint">Nilai <b>A</b> mutlak harus koprima dengan 26.</div>
+            </div>
+
+            <div id="key-playfair" class="key-panel key-section">
+                <div class="form-group">
+                    <label>Master Key</label>
+                    <input type="text" id="pf-key" placeholder="e.g., MONARCHY">
+                </div>
+                <div class="hint">Huruf J akan otomatis digabung dengan I untuk matriks 5×5.</div>
+            </div>
+
+            <div id="key-hill" class="key-panel key-section">
+                <div class="form-group">
+                    <label>Matrix Size</label>
+                    <select id="hill-size">
+                        <option value="2">2 × 2</option>
+                        <option value="3">3 × 3</option>
+                        <option value="4">4 × 4</option>
+                        <option value="5">5 × 5</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-top: 0.75rem;">
+                    <label>Key Matrix</label>
+                    <div id="hill-matrix-container" style="display: grid; gap: 0.5rem;"></div>
+                </div>
+
+                <div class="hint" style="margin-top: 0.75rem;">
+                    Determinan matriks harus memiliki invers modulo 26 (gcd(det,26)=1).
+                </div>
+            </div>
+
+            <div id="key-enigma" class="key-panel key-section">
+                <div class="key-grid-2">
+                    <div class="form-group">
+                        <label>Alphabet Base</label>
+                        <input type="text" id="sr-alpha" placeholder="e.g., ABCDE" style="text-transform: uppercase;">
+                    </div>
+                    <div class="form-group">
+                        <label>Initial Position</label>
+                        <input type="number" id="sr-pos" placeholder="e.g., 0">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 0.75rem;">
+                    <label>Rotor Keys Configuration (K0, K1, K2)</label>
+                    <div class="key-grid-3">
+                        <input type="text" id="sr-k0" placeholder="e.g., CDEAB" style="text-align: center; text-transform: uppercase;">
+                        <input type="text" id="sr-k1" placeholder="e.g., BEACD" style="text-align: center; text-transform: uppercase;">
+                        <input type="text" id="sr-k2" placeholder="e.g., EADBC" style="text-align: center; text-transform: uppercase;">
+                    </div>
+                </div>
+                
+                <div class="hint">Mesin Rotor Teoretis searah (Cascaded Substitution) sesuai standar soal akademis.</div>
+            </div>
+
+            <div id="error-msg" class="error-box" style="margin-top:1.5rem;"></div>
+        </section>
+
+        <section class="card">
+            <p class="card-title">Input / Output</p>
+
+            <div class="io-section">
+                <div class="form-group">
+                    <div class="textarea-label-row">
+                        <label>Plaintext / Ciphertext</label>
+                        <span class="char-count" id="input-count">0 characters</span>
+                    </div>
+                    <textarea id="inputText" placeholder="Enter text here..."></textarea>
+                </div>
+
+                <div class="action-row">
+                    <button class="btn btn-encrypt" id="btn-encrypt">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="icon" style="width: 18px; height: 18px; margin-right: 4px;">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+                        </svg>
+                        Encrypt
+                    </button>
+
+                    <button class="btn btn-decrypt" id="btn-decrypt">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="icon" style="width: 18px; height: 18px; margin-right: 4px;">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 1 1 9 0v3.75M3.75 21.75h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H3.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+                        </svg>
+                        Decrypt
+                    </button>
+                </div>
+
+                <div class="form-group" style="margin-top: 0.2rem;">
+                    <div class="textarea-label-row">
+                        <label>Computation Result</label>
+                        <div class="result-badge" id="result-badge"><span class="badge-dot"></span> Done</div>
+                    </div>
+                    <div class="processing-bar" id="processing-bar"></div>
+                    
+                    <div class="textarea-wrap">
+                        <textarea id="outputText" readonly placeholder="Output will appear here..."></textarea>
+                        
+                        <button id="btn-copy-icon" class="copy-icon-btn" title="Copy Text">
+                            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="action-row">
+                    <button class="btn btn-swap" id="btn-swap">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="icon" style="width: 18px; height: 18px; margin-right: 2px;">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+                        </svg>
+                        Swap Data
+                    </button>
+                    <button class="btn btn-clear" id="btn-clear">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="icon" style="width: 18px; height: 18px; margin-right: 2px;">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                        Clear
+                    </button>
+                </div>
+            </div> 
+        </section>
+    </div> <footer class="app-footer">
+        <p>&copy; 2026 Developed by <b>M. Azyan Naufan Rosada</b> — 21120123140146</p>
+    </footer>
+</div> <script type="module" src="src/main.js"></script>
+</body>
+</html>
